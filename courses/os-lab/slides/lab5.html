@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <title>egos Lab 5 - Virtual memory | BACSE106 OS Lab</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.css">
+  <style>
+    .reveal .sourceCode {  /* see #7635 */
+      overflow: visible;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/theme/simple.css" id="theme">
+<style>
+.reveal pre code{font-size:0.62em;line-height:1.25;max-height:none}
+.reveal table{font-size:0.7em}
+.reveal .mermaid, .reveal .mermaid *{font-family:"trebuchet ms",verdana,arial,sans-serif !important;}
+.reveal pre.mermaid{box-shadow:none;background:none;text-align:center}
+.reveal h2{font-size:1.15em}
+.reveal ul,.reveal ol,.reveal p{font-size:0.82em}
+.reveal section:first-child h2{font-size:1.6em}
+</style>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true, theme:"neutral", fontFamily:"trebuchet ms, verdana, arial, sans-serif", flowchart:{htmlLabels:false}});
+</script>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+
+<section id="egos-lab-5-virtual-memory" class="slide level2">
+<h2>egos Lab 5 · Virtual memory</h2>
+<h3
+id="same-address-different-memory-the-illusion-every-process-lives-in">Same
+address, different memory: the illusion every process lives in</h3>
+<p>BACSE106 · EGOS book P4 · branch <code>main</code></p>
+</section>
+<section id="by-the-end-of-this-lab-you-can" class="slide level2">
+<h2>🎯 By the end of this lab you can…</h2>
+<ol type="1">
+<li><strong>Explain</strong> why two processes can both use address
+<code>0x803FFFFC</code> and see different data</li>
+<li><strong>Compare</strong> the software TLB (PMP + copying) with
+<strong>Sv32 page tables</strong></li>
+<li><strong>Translate</strong> a virtual address by hand:
+<code>satp</code> → root table → leaf table → page</li>
+<li><strong>Build</strong> one page table per process, switch
+<code>satp</code>, and report the memory overhead</li>
+</ol>
+</section>
+<section id="the-illusion" class="slide level2">
+<h2>🪞 The illusion</h2>
+<ul>
+<li>Every egos process uses <code>0x80400000</code> as the top of its
+stack (<code>APPS_STACK_TOP</code>)</li>
+<li>Two processes run <code>lw a0, 0(0x803FFFFC)</code>: <strong>same
+instruction, different bytes</strong></li>
+<li>The CPU must <strong>translate</strong> each virtual address to a
+different physical one</li>
+</ul>
+<p><strong>Threads vs processes:</strong> threads share memory (P1);
+processes don’t. Virtual memory is what keeps them apart.</p>
+</section>
+<section id="version-1-software-tlb-already-in-egos"
+class="slide level2">
+<h2>📦 Version 1: software TLB (already in egos)</h2>
+<ul>
+<li>PMP (Lab 4) only lets user code touch
+<code>[0x80200000, 0x80400000)</code></li>
+<li>On a context switch, the kernel <strong>copies</strong> the next
+process’s pages <em>into</em> that region, and the old ones out</li>
+<li>About 20 lines of code, no extra CPU support, but <strong>copying
+memory is slow</strong></li>
+</ul>
+<p><code>mmu_map(pid, vpage, ppage)</code> records a mapping ·
+<code>mmu_switch(pid)</code> makes <code>pid</code>’s pages current</p>
+</section>
+<section id="version-2-sv32-page-tables" class="slide level2">
+<h2>🌳 Version 2: Sv32 page tables</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Uses</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>CSR <strong><code>satp</code></strong> (MODE = 1)</td>
+<td>PPN of the <strong>root table</strong> (1024 PTEs, one 4 KB
+page)</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>VPN[1]</strong> = address bits 31..22</td>
+<td>root entry → PPN of a <strong>leaf table</strong></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>VPN[0]</strong> = bits 21..12</td>
+<td>leaf entry → PPN of the <strong>4 KB page</strong></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><strong>offset</strong> = bits 11..0</td>
+<td>the byte inside that page</td>
+</tr>
+</tbody>
+</table>
+<p>A page-table entry is <code>(PPN &lt;&lt; 10)</code> OR its flags;
+flags <code>0x1F</code> = <strong>V</strong>alid <strong>R</strong>ead
+<strong>W</strong>rite e<strong>X</strong>ecute
+<strong>U</strong>ser.</p>
+</section>
+<section id="worked-example-from-the-book" class="slide level2">
+<h2>✍️ Worked example (from the book)</h2>
+<p>Translate <strong><code>0x803F_EXXX</code></strong>: | Step | Value |
+|—|—| | <code>satp</code> | <code>0x800805F1</code>: MODE=1, root table
+at PPN <code>0x805F1</code> (<code>0x805F_1000</code>) | | VPN[1] = top
+10 bits | <code>0x200</code> → <strong>root[512]</strong> =
+<code>0x2014541F</code> → leaf at <code>0x8051_5000</code> | | VPN[0] =
+next 10 bits | <code>0x3FE</code> → <strong>leaf[1022]</strong> =
+<code>0x2012B41F</code> → page <code>0x804A_D000</code> | | result |
+<code>0x804A_DXXX</code> |</p>
+</section>
+<section id="what-you-build-earthcpu_mmu.c" class="slide level2">
+<h2>🛠️ What you build (<code>earth/cpu_mmu.c</code>)</h2>
+<ol type="1">
+<li>Read <code>setup_identity_region</code> and
+<code>pagetable_identity_map</code> (an identity map: virtual =
+physical)</li>
+<li><code>page_table_map(pid, …)</code>: on first use, create a
+<strong>root and leaf tables for <code>pid</code></strong>; system pages
+identity-mapped, app pages mapped to their physical pages</li>
+<li><code>page_table_switch(pid)</code>: write <code>pid</code>’s root
+table into <strong><code>satp</code></strong></li>
+<li><code>page_table_translate(pid, vaddr)</code>: walk the tables,
+return the physical address</li>
+<li>Kill faulting processes (exception 15) and print the overhead in
+<code>mmu_free()</code></li>
+</ol>
+</section>
+<section id="expected-outcome-what-the-grader-checks"
+class="slide level2">
+<h2>✅ Expected outcome (what the grader checks)</h2>
+<pre class="text"><code>Enter 1: software TLB.          ← press 0 this time: page tables
+[INFO] Page table translation is chosen
+➜ /home/yunhao echo Hello, World!
+Hello, World!
+[INFO] mmu_free() released 11 pages (2 are page tables) for process 6
+➜ /home/yunhao crash1
+_sbrk: heap grows too large
+[INFO] process 7 terminated with exception 15</code></pre>
+<p>Then <code>cat README</code>, <code>crash2</code> and <code>ls</code>
+work, with no <code>[FATAL]</code>.</p>
+</section>
+<section id="what-the-grader-cannot-see" class="slide level2">
+<h2>🧠 What the grader cannot see</h2>
+<p>The automatic checks pass even with <strong>one shared identity
+map</strong>: <code>echo</code> still works! - The
+<strong>review</strong> reads your <code>page_table_map</code>: is there
+<strong>one root table per process</strong>? - In the
+<strong>viva</strong> you’ll translate an address by hand, and explain
+your <code>mmu_free</code> numbers</p>
+</section>
+<section id="debugging-tips" class="slide level2">
+<h2>🐞 Debugging tips</h2>
+<ul>
+<li>Faults right after boot? Translation starts at the <code>mret</code>
+in <code>grass/init.c</code>: your identity map is wrong</li>
+<li><code>p/x $satp</code> while stopped · print a PTE:
+<code>p/x ((uint*)root)[512]</code></li>
+<li>Exception 12/13/15 = instruction/load/store <strong>page
+fault</strong>: check V, R, W, X, U</li>
+<li>Remember that the kernel (machine mode) always uses
+<strong>physical</strong> addresses</li>
+</ul>
+</section>
+<section id="explain-in-your-report-and-in-the-viva"
+class="slide level2">
+<h2>❓ Explain in your report (and in the viva)</h2>
+<ol type="1">
+<li>Translate <code>0x803FE123</code> by hand: which root entry, which
+leaf entry, which offset?</li>
+<li>Explain your <code>mmu_free()</code> numbers: how many pages, and
+why that many page tables?</li>
+<li>In your design, what would make two processes “threads” of one
+process?</li>
+</ol>
+</section>
+<section id="sources" class="slide level2">
+<h2>📚 Sources</h2>
+<ul>
+<li>EGOS book P4, Virtual Memory: EGOS P4 - Virtual Memory</li>
+<li>Northeastern CS6640 Lab 5, Virtual Memory: NEU 25spring - OSI Lab5
+Virtual Memory</li>
+<li>RISC-V privileged spec, Sv32 (ch. 12.1.11 and 12.3 in the book’s
+reference)</li>
+</ul>
+</section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.js"></script>
+
+  <!-- reveal.js plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/notes/notes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/search/search.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/zoom/zoom.js"></script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: true,
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: true,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'default',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.04,
+
+        // reveal.js plugins
+        plugins: [
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    </body>
+</html>

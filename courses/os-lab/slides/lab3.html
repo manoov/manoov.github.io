@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <title>egos Lab 3 - Preemptive scheduling and MLFQ | BACSE106 OS
+Lab</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.css">
+  <style>
+    .reveal .sourceCode {  /* see #7635 */
+      overflow: visible;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/theme/simple.css" id="theme">
+<style>
+.reveal pre code{font-size:0.62em;line-height:1.25;max-height:none}
+.reveal table{font-size:0.7em}
+.reveal .mermaid, .reveal .mermaid *{font-family:"trebuchet ms",verdana,arial,sans-serif !important;}
+.reveal pre.mermaid{box-shadow:none;background:none;text-align:center}
+.reveal h2{font-size:1.15em}
+.reveal ul,.reveal ol,.reveal p{font-size:0.82em}
+.reveal section:first-child h2{font-size:1.6em}
+</style>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true, theme:"neutral", fontFamily:"trebuchet ms, verdana, arial, sans-serif", flowchart:{htmlLabels:false}});
+</script>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+
+<section id="egos-lab-3-preemptive-scheduling-and-mlfq"
+class="slide level2">
+<h2>egos Lab 3 · Preemptive scheduling and MLFQ</h2>
+<h3
+id="the-timer-takes-the-cpu-away-and-the-scheduler-decides-who-gets-it-next">The
+timer takes the CPU away, and the scheduler decides who gets it
+next</h3>
+<p>BACSE106 · EGOS book P2 · branch <code>main</code></p>
+</section>
+<section id="by-the-end-of-this-lab-you-can" class="slide level2">
+<h2>🎯 By the end of this lab you can…</h2>
+<ol type="1">
+<li><strong>Explain</strong> how a timer interrupt reaches the kernel:
+<code>mtvec</code>, <code>mtime</code>/<code>mtimecmp</code>,
+<code>mie.MTIE</code>, <code>mstatus.MIE</code>, <code>mepc</code>,
+<code>mret</code></li>
+<li><strong>Trace</strong> <code>trap_entry</code> →
+<code>kernel_entry</code> → <code>proc_yield</code></li>
+<li><strong>Describe</strong> a process’s life cycle with
+<code>enum proc_status</code></li>
+<li><strong>Measure</strong> turnaround, response and CPU time, and
+<strong>implement</strong> a 5-level MLFQ</li>
+</ol>
+</section>
+<section id="a-timer-in-4-lines" class="slide level2">
+<h2>⏰ A timer in 4 lines</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>asm<span class="op">(</span><span class="st">&quot;csrw mtvec, %0&quot;</span> <span class="op">::</span><span class="st">&quot;r&quot;</span><span class="op">(</span>handler<span class="op">));</span>      <span class="co">// 1. where to jump on an interrupt</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mtimecmp_set<span class="op">(</span>mtime_get<span class="op">()</span> <span class="op">+</span> QUANTUM<span class="op">);</span>       <span class="co">// 2. ring after QUANTUM ticks (1 tick = 10^-7 s)</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>asm<span class="op">(</span><span class="st">&quot;csrs mie, %0&quot;</span> <span class="op">::</span><span class="st">&quot;r&quot;</span><span class="op">(</span><span class="bn">0x80</span><span class="op">));</span>           <span class="co">// 3. mie.MTIE: timer interrupts on</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>asm<span class="op">(</span><span class="st">&quot;csrs mstatus, %0&quot;</span> <span class="op">::</span><span class="st">&quot;r&quot;</span><span class="op">(</span><span class="bn">0x8</span><span class="op">));</span>        <span class="co">// 4. mstatus.MIE: interrupts on</span></span></code></pre></div>
+<ul>
+<li>On the interrupt the CPU saves <code>pc</code> in
+<strong><code>mepc</code></strong>, turns interrupts off, jumps to
+<code>mtvec</code></li>
+<li><code>mret</code> jumps back to <code>mepc</code></li>
+<li><code>mtime</code> counts up by itself; when
+<code>mtime ≥ mtimecmp</code>, the timer fires</li>
+</ul>
+</section>
+<section id="from-interrupt-to-the-next-process" class="slide level2">
+<h2>🔀 From interrupt to the next process</h2>
+<pre class="mermaid">sequenceDiagram
+  participant P as Process A
+  participant T as trap_entry (grass/kernel.s)
+  participant K as kernel_entry / proc_yield (kernel.c)
+  P-&gt;&gt;T: timer interrupt (mepc = A&#39;s pc)
+  T-&gt;&gt;T: save 32 registers below 0x80200000
+  T-&gt;&gt;K: call kernel_entry
+  K-&gt;&gt;K: copy mepc + registers into A&#39;s PCB, pick B, load B&#39;s
+  K-&gt;&gt;T: return
+  T-&gt;&gt;P: mret: now running process B</pre>
+<p><code>mscratch</code> holds A’s <code>sp</code> while
+<code>trap_entry</code> borrows the kernel stack.</p>
+</section>
+<section id="process-control-block-and-life-cycle" class="slide level2">
+<h2>🗂️ Process control block and life cycle</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> process <span class="op">{</span> <span class="dt">int</span> pid<span class="op">;</span> <span class="kw">struct</span> syscall syscall<span class="op">;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                 <span class="kw">enum</span> proc_status status<span class="op">;</span> uint mepc<span class="op">,</span> saved_registers<span class="op">[</span><span class="dv">32</span><span class="op">];</span> <span class="op">};</span></span></code></pre></div>
+<pre class="mermaid">flowchart TD
+  START((start))
+  START --&gt;|proc_alloc| LOADING
+  LOADING --&gt;|elf_load done| READY
+  READY --&gt;|proc_yield picks it| RUNNING
+  RUNNING --&gt;|timer → proc_yield picks another| RUNNABLE
+  RUNNABLE --&gt; RUNNING
+  RUNNING --&gt;|proc_free| UNUSED</pre>
+</section>
+<section id="part-1-life-cycle-statistics" class="slide level2">
+<h2>📊 Part 1: life-cycle statistics</h2>
+<p>Add fields to <code>struct process</code>, set them in
+<code>proc_alloc</code>, <code>proc_yield</code>,
+<code>intr_entry</code>, print in <code>proc_free</code>: -
+<strong>turnaround</strong> = termination − creation -
+<strong>response</strong> = first scheduled − creation - <strong>CPU
+time</strong> = sum of the time actually running - <strong>timer
+interrupts</strong> taken while it was running</p>
+<p><code>mtime_get()</code> returns ticks of 10^-7 s, so ms = ticks /
+10000.</p>
+</section>
+<section id="part-2-mlfq-5-levels" class="slide level2">
+<h2>🪜 Part 2: MLFQ (5 levels)</h2>
+<ol type="1">
+<li>Every process starts at <strong>level 0</strong></li>
+<li>At level <em>i</em> a process may run <strong>(i+1) × 100
+ms</strong>, then drops to level <em>i+1</em> (4 is the bottom)</li>
+<li><code>proc_yield</code> picks a runnable process with the
+<strong>lowest level</strong></li>
+<li>Every <strong>~10 s</strong>, everyone goes back to level 0;
+keyboard input moves the <strong>shell</strong> to level 0</li>
+</ol>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> mlfq_update_level<span class="op">(</span><span class="kw">struct</span> process<span class="op">*</span> p<span class="op">,</span> ulonglong runtime<span class="op">);</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> mlfq_reset_level<span class="op">();</span></span></code></pre></div>
+<p>Keep calling <code>proc_try_syscall()</code> for
+<code>PROC_PENDING_SYSCALL</code> processes.</p>
+</section>
+<section id="expected-outcome-what-the-grader-checks"
+class="slide level2">
+<h2>✅ Expected outcome (what the grader checks)</h2>
+<pre class="text"><code>➜ /home/yunhao echo Hello
+Hello
+[INFO] process 6 terminated after 10 timer interrupts, turnaround time: 190ms, response time: 80ms, CPU time: 104ms</code></pre>
+<ul>
+<li>One statistics line after each of <code>echo Hello</code>,
+<code>ls</code>, <code>loop 300 silent</code>,
+<code>loop 300</code></li>
+<li>With <code>loop &amp;</code> twice in the background,
+<code>ls</code> still answers within a few seconds</li>
+<li>No <code>[FATAL]</code>. (The numbers vary by machine.)</li>
+</ul>
+</section>
+<section id="a-trap-we-fell-into-4-cores" class="slide level2">
+<h2>⚠️ A trap we fell into: 4 cores</h2>
+<p><code>main</code> runs egos-2000 on <strong>4 cores</strong>
+(<code>-smp 4</code>). While writing a test solution: -
+<code>proc_yield</code> scanned pending system calls
+<strong>once</strong>, in table order - A send completed on that pass,
+but the receiver was earlier in the table, so its receive only finished
+on the <em>next</em> pass - Result: “no process to run”, and
+<code>[FATAL]</code></p>
+<p><strong>Fix:</strong> process pending system calls twice (or loop
+until nothing changes). Order matters in a kernel.</p>
+</section>
+<section id="debugging-tips" class="slide level2">
+<h2>🐞 Debugging tips</h2>
+<ul>
+<li>F5 → <strong>Debug egos-2000 (main branch)</strong>, type
+<code>1</code> in the QEMU terminal; break on
+<code>proc_yield</code></li>
+<li><code>p proc_set[curr_proc_idx]</code> · <code>p/x $mepc</code> ·
+<code>info registers mstatus</code></li>
+<li>Statistics all 0 ms? You’re subtracting <code>mtime_get()</code>
+values in the wrong place</li>
+<li>Shell sluggish with loops running? Check rule 4</li>
+</ul>
+</section>
+<section id="explain-in-your-report-and-in-the-viva"
+class="slide level2">
+<h2>❓ Explain in your report (and in the viva)</h2>
+<ol type="1">
+<li>Why does <code>loop 500</code> get almost no timer interrupts while
+<code>loop 500 silent</code> gets many, at a similar CPU time?</li>
+<li>Which MLFQ rule keeps the shell responsive, and which one prevents
+starvation?</li>
+<li>What does <code>trap_entry</code> do with <code>mscratch</code>, and
+why?</li>
+</ol>
+</section>
+<section id="sources" class="slide level2">
+<h2>📚 Sources</h2>
+<ul>
+<li>EGOS book P2, Preemptive Scheduling: EGOS P2 - Preemptive
+Scheduling</li>
+<li>Northeastern CS6640 Lab 3, Kernel scheduler and MLFQ: NEU 25spring -
+OSI Lab3 Kernel scheduler and MLFQ</li>
+<li>Code: <code>earth/cpu_intr.c</code>, <code>grass/kernel.s</code>,
+<code>grass/kernel.c</code>, <code>grass/process.{h,c}</code></li>
+<li>The 4-core pitfall: our own test run, 2026-12-01</li>
+</ul>
+</section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.js"></script>
+
+  <!-- reveal.js plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/notes/notes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/search/search.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/zoom/zoom.js"></script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: true,
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: true,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'default',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.04,
+
+        // reveal.js plugins
+        plugins: [
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    </body>
+</html>

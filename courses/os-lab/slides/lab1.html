@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <title>egos Lab 1 - Hello, World! and `printf` | BACSE106 OS
+Lab</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.css">
+  <style>
+    .reveal .sourceCode {  /* see #7635 */
+      overflow: visible;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/theme/simple.css" id="theme">
+<style>
+.reveal pre code{font-size:0.62em;line-height:1.25;max-height:none}
+.reveal table{font-size:0.7em}
+.reveal .mermaid, .reveal .mermaid *{font-family:"trebuchet ms",verdana,arial,sans-serif !important;}
+.reveal pre.mermaid{box-shadow:none;background:none;text-align:center}
+.reveal h2{font-size:1.15em}
+.reveal ul,.reveal ol,.reveal p{font-size:0.82em}
+.reveal section:first-child h2{font-size:1.6em}
+</style>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true, theme:"neutral", fontFamily:"trebuchet ms, verdana, arial, sans-serif", flowchart:{htmlLabels:false}});
+</script>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+
+<section id="egos-lab-1-hello-world-and-printf" class="slide level2">
+<h2>egos Lab 1 · Hello, World! and <code>printf</code></h2>
+<h3 id="what-really-happens-when-a-c-program-prints">What really happens
+when a C program prints</h3>
+<p>BACSE106 · EGOS book P0 · branch <code>hello</code></p>
+</section>
+<section id="by-the-end-of-this-lab-you-can" class="slide level2">
+<h2>🎯 By the end of this lab you can…</h2>
+<ol type="1">
+<li><strong>Read</strong> a function’s RISC-V instructions in
+<code>hello.lst</code> and match them to the C code</li>
+<li><strong>Name</strong> the 3 instruction types: integer computation,
+control transfer, memory access</li>
+<li><strong>Locate</strong> the 4 memory regions: code, data, heap,
+stack</li>
+<li><strong>Extend</strong> <code>printf</code> with
+<code>%c %x %u %p %llu</code>, and give it a <code>malloc</code>’d
+buffer</li>
+</ol>
+</section>
+<section id="no-os-yet-just-the-cpu-and-memory" class="slide level2">
+<h2>🧭 No OS yet: just the CPU and memory</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout hello <span class="kw">&amp;&amp;</span> <span class="fu">make</span> qemu</span></code></pre></div>
+<pre class="text"><code>qemu-system-riscv32 -nographic -machine virt -smp 1 -m 4M -bios hello.bin
+Hello, World!</code></pre>
+<ul>
+<li>Three files: <code>hello.s</code> (first instructions),
+<code>hello.c</code>, <code>hello.lds</code> (memory layout)</li>
+<li><code>ENTRY(_start)</code> in <code>hello.lds</code>: the CPU starts
+at <code>_start</code>, at address <code>0x80000000</code></li>
+</ul>
+</section>
+<section id="before-main-two-instructions" class="slide level2">
+<h2>⚙️ Before <code>main()</code>: two instructions</h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode asm"><code class="sourceCode fasm"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">_start:</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    li   <span class="kw">sp</span><span class="op">,</span> <span class="bn">0x80400000</span>   <span class="op">#</span> integer computation<span class="op">:</span> set the stack pointer</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">call</span> main             <span class="op">#</span> control transfer<span class="op">:</span> pc <span class="op">=</span> main<span class="op">,</span> ra <span class="op">=</span> return address</span></code></pre></div>
+<ul>
+<li><code>sp</code> = where <code>main</code>’s <strong>stack</strong>
+starts (it grows <strong>down</strong>)</li>
+<li><code>ra</code> = where <code>main</code> returns to
+(<code>call _end</code> in <code>hello.s</code>)</li>
+</ul>
+</section>
+<section id="inside-main-from-hello.lst" class="slide level2">
+<h2>🔍 Inside <code>main()</code> (from <code>hello.lst</code>)</h2>
+<pre class="text"><code>80000078:  addi sp,sp,-32      # prologue: a 32-byte stack frame
+8000007c:  sw   ra,28(sp)      # memory access: save ra on the stack
+80000088:  lui  a5,0x80000
+8000008c:  addi a5,a5,184      # a5 = 0x800000b8 = address of &quot;Hello, World!\n\r&quot;
+80000094:  li   a1,15          # 2nd argument: length 15
+8000009c:  jal  terminal_write # call
+800000a8:  lw   ra,28(sp)      # epilogue: restore ra
+800000b0:  addi sp,sp,32
+800000b4:  ret</code></pre>
+<p><code>a0</code>/<code>a1</code> carry arguments; <code>a0</code> also
+carries the return value.</p>
+</section>
+<section id="the-four-memory-regions" class="slide level2">
+<h2>🧱 The four memory regions</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Region</th>
+<th>Sections</th>
+<th>Where (in <code>hello.lds</code> / <code>hello.s</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>code</strong></td>
+<td><code>.init</code>, <code>.text</code></td>
+<td>from <code>0x80000000</code></td>
+</tr>
+<tr class="even">
+<td><strong>data</strong></td>
+<td><code>.rodata</code>, <code>.data</code>, <code>.bss</code></td>
+<td>right after the code</td>
+</tr>
+<tr class="odd">
+<td><strong>heap</strong> ↑</td>
+<td>grows with <code>_sbrk</code></td>
+<td><code>__heap_start</code> … at most <code>0x80200000</code></td>
+</tr>
+<tr class="even">
+<td><strong>stack</strong> ↓</td>
+<td>grows down</td>
+<td>from <code>0x80400000</code> (<code>li sp</code> in
+<code>_start</code>)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>terminal_write</code> writes each character to address
+<code>0x10000000</code>: the <strong>UART</strong>. That’s memory-mapped
+I/O, and it’s how the text reaches your screen</li>
+<li>Heap and stack must never meet: <code>_sbrk</code> refuses to grow
+the heap past <code>__heap_end</code></li>
+</ul>
+</section>
+<section id="printf-format_to_str-terminal_write" class="slide level2">
+<h2>🧩 <code>printf</code> = <code>format_to_str</code> +
+<code>terminal_write</code></h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> format_to_str<span class="op">(</span><span class="dt">char</span><span class="op">*</span> out<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span><span class="op">*</span> fmt<span class="op">,</span> <span class="dt">va_list</span> args<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span>out<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="op">*</span>fmt <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">;</span> fmt<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(*</span>fmt <span class="op">!=</span> <span class="ch">&#39;%&#39;</span><span class="op">)</span> strncat<span class="op">(</span>out<span class="op">,</span> fmt<span class="op">,</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span> <span class="op">{</span> fmt<span class="op">++;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(*</span>fmt <span class="op">==</span> <span class="ch">&#39;s&#39;</span><span class="op">)</span> strcat<span class="op">(</span>out<span class="op">,</span> va_arg<span class="op">(</span>args<span class="op">,</span> <span class="dt">char</span><span class="op">*));</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span> <span class="cf">if</span> <span class="op">(*</span>fmt <span class="op">==</span> <span class="ch">&#39;d&#39;</span><span class="op">)</span> itoa<span class="op">(</span>va_arg<span class="op">(</span>args<span class="op">,</span> <span class="dt">int</span><span class="op">),</span> out <span class="op">+</span> strlen<span class="op">(</span>out<span class="op">),</span> <span class="dv">10</span><span class="op">);</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><code>va_arg</code> reads the next argument. Look at its
+instructions in <code>hello.lst</code>: just loads and stores, no
+call</li>
+</ul>
+</section>
+<section id="what-you-build" class="slide level2">
+<h2>🛠️ What you build</h2>
+<ol type="1">
+<li>Uncomment <code>format_to_str()</code>, <code>printf()</code> and
+<code>_sbrk()</code></li>
+<li>Add <code>%c</code>, <code>%x</code>, <code>%u</code> (use
+<code>utoa</code>), <code>%p</code>, and <code>%llu</code> with
+<strong>your own <code>ulltoa</code></strong> (8-byte numbers)</li>
+<li>Write <code>format_to_str_len()</code>; then <code>printf</code>
+does <code>malloc(len + 1)</code>, formats, prints,
+<code>free</code>s</li>
+<li>Keep the six test lines from <code>LABS.md</code> in
+<code>main()</code></li>
+<li>Write <code>reports/lab1.md</code></li>
+</ol>
+</section>
+<section id="expected-outcome-what-the-grader-checks"
+class="slide level2">
+<h2>✅ Expected outcome (what the grader checks)</h2>
+<pre class="text"><code>Hello, World!
+egos-2000 is awesome!
+$ is character $
+0 is character 0
+4d2 is integer 1234 in hexadecimal
+4294967295 is the maximum of unsigned int
+0x80002764 is the hexadecimal address of the hello-world string
+18446744073709551615 is the maximum of unsigned long long</code></pre>
+<p>The address differs by build. (This is real output from a test
+solution.)</p>
+</section>
+<section id="debugging-tips" class="slide level2">
+<h2>🐞 Debugging tips</h2>
+<ul>
+<li>F5 → <strong>Debug hello (hello branch)</strong>; break on
+<code>format_to_str</code>; watch <code>out</code> grow</li>
+<li><code>x/s msg</code> in the Debug Console prints the string at
+<code>msg</code></li>
+<li>Wrong <code>%llu</code>? Print the two 4-byte halves with
+<code>%x</code> first</li>
+<li><code>_sbrk: heap grows too large</code> means you asked for more
+than 2 MB of heap</li>
+</ul>
+</section>
+<section id="explain-in-your-report-and-in-the-viva"
+class="slide level2">
+<h2>❓ Explain in your report (and in the viva)</h2>
+<ol type="1">
+<li>Why is <code>main()</code>’s stack frame 32 bytes, and where is
+<code>ra</code> saved?</li>
+<li>Why did the hello-world string move from <code>0x800000b8</code>
+once you added <code>printf</code>?</li>
+<li>Where are the heap’s start and end defined, and what stops the heap
+from running into the stack?</li>
+</ol>
+</section>
+<section id="sources" class="slide level2">
+<h2>📚 Sources</h2>
+<ul>
+<li>EGOS book P0, Hello, World!: EGOS P0 - Hello, World!</li>
+<li>Northeastern CS6640 Lab 1 (setup, memory and pointer exercises): NEU
+25spring - OSI Lab1 Setup and hello world</li>
+<li>Starter <code>hello</code> branch: <code>hello.s</code>,
+<code>hello.c</code>, <code>hello.lds</code></li>
+</ul>
+</section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.js"></script>
+
+  <!-- reveal.js plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/notes/notes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/search/search.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/zoom/zoom.js"></script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: true,
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: true,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'default',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.04,
+
+        // reveal.js plugins
+        plugins: [
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    </body>
+</html>

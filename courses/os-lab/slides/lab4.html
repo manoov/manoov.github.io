@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <title>egos Lab 4 - System calls and protection | BACSE106 OS
+Lab</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.css">
+  <style>
+    .reveal .sourceCode {  /* see #7635 */
+      overflow: visible;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/theme/simple.css" id="theme">
+<style>
+.reveal pre code{font-size:0.62em;line-height:1.25;max-height:none}
+.reveal table{font-size:0.7em}
+.reveal .mermaid, .reveal .mermaid *{font-family:"trebuchet ms",verdana,arial,sans-serif !important;}
+.reveal pre.mermaid{box-shadow:none;background:none;text-align:center}
+.reveal h2{font-size:1.15em}
+.reveal ul,.reveal ol,.reveal p{font-size:0.82em}
+.reveal section:first-child h2{font-size:1.6em}
+</style>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true, theme:"neutral", fontFamily:"trebuchet ms, verdana, arial, sans-serif", flowchart:{htmlLabels:false}});
+</script>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+
+<section id="egos-lab-4-system-calls-and-protection"
+class="slide level2">
+<h2>egos Lab 4 · System calls and protection</h2>
+<h3
+id="how-a-program-asks-the-kernel-for-help-and-why-it-cant-wreck-the-kernel">How
+a program asks the kernel for help, and why it can’t wreck the
+kernel</h3>
+<p>BACSE106 · EGOS book P3 · branch <code>main</code></p>
+</section>
+<section id="by-the-end-of-this-lab-you-can" class="slide level2">
+<h2>🎯 By the end of this lab you can…</h2>
+<ol type="1">
+<li><strong>Tell apart</strong> interrupts and exceptions using
+<code>mcause</code></li>
+<li><strong>Trace</strong> a system call: <code>ecall</code> →
+<code>trap_entry</code> → <code>excp_entry</code> →
+<code>proc_try_syscall</code></li>
+<li><strong>Add</strong> a new request type (<code>PROC_SLEEP</code>)
+and a kernel function (<code>proc_sleep</code>)</li>
+<li><strong>Protect</strong> kernel memory with PMP, run apps in
+<strong>user mode</strong>, and <strong>kill</strong> apps that
+fault</li>
+</ol>
+</section>
+<section id="mcause-why-did-we-enter-the-kernel" class="slide level2">
+<h2>🧾 <code>mcause</code>: why did we enter the kernel?</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> kernel<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> mcause_val<span class="op">,</span> id<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    asm<span class="op">(</span><span class="st">&quot;csrr %0, mcause&quot;</span> <span class="op">:</span> <span class="st">&quot;=r&quot;</span><span class="op">(</span>mcause_val<span class="op">));</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    id <span class="op">=</span> mcause_val <span class="op">&amp;</span> <span class="bn">0x3FF</span><span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>mcause_val <span class="op">&amp;</span> <span class="op">(</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="dv">31</span><span class="op">))</span> <span class="op">{</span> <span class="cf">if</span> <span class="op">(</span>id <span class="op">==</span> <span class="dv">7</span><span class="op">)</span> proc_yield<span class="op">();</span> <span class="op">}</span>        <span class="co">// interrupt: timer</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span> <span class="op">{</span> <span class="cf">if</span> <span class="op">(</span>id <span class="op">&gt;=</span> <span class="dv">8</span> <span class="op">&amp;&amp;</span> id <span class="op">&lt;=</span> <span class="dv">11</span><span class="op">)</span> handle_system_call<span class="op">();</span>             <span class="co">// exception: ecall</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>           <span class="cf">if</span> <span class="op">(</span>id <span class="op">==</span> <span class="dv">1</span> <span class="op">||</span> id <span class="op">==</span> <span class="dv">5</span> <span class="op">||</span> id <span class="op">==</span> <span class="dv">7</span><span class="op">)</span> handle_memory_access_fault<span class="op">();</span> <span class="op">}</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Bit 31 = interrupt. Interrupts come from devices; exceptions come
+from an instruction.</p>
+</section>
+<section id="system-calls-in-egos-messages" class="slide level2">
+<h2>📨 System calls in egos = messages</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> sys_send<span class="op">(</span><span class="dt">int</span> receiver<span class="op">,</span> <span class="dt">char</span><span class="op">*</span> msg<span class="op">,</span> uint size<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    sc<span class="op">-&gt;</span>type <span class="op">=</span> SYS_SEND<span class="op">;</span>  sc<span class="op">-&gt;</span>receiver <span class="op">=</span> receiver<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    memcpy<span class="op">(</span>sc<span class="op">-&gt;</span>content<span class="op">,</span> msg<span class="op">,</span> size<span class="op">);</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    asm<span class="op">(</span><span class="st">&quot;ecall&quot;</span><span class="op">);</span>                       <span class="co">// trap into the kernel</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li>Only <strong>two</strong> system calls: <code>SYS_SEND</code>,
+<code>SYS_RECV</code> (blocking IPC)</li>
+<li>Services are <strong>processes</strong>: <code>GPID_PROCESS</code>,
+<code>GPID_FILE</code>, <code>GPID_TERMINAL</code>,
+<code>GPID_SHELL</code></li>
+<li>The kernel copies the request, adds <strong>4 to
+<code>mepc</code></strong> (skip the <code>ecall</code>), and retries
+until a receiver is ready</li>
+</ul>
+</section>
+<section id="part-1-sleep-book-steps-17" class="slide level2">
+<h2>😴 Part 1: <code>sleep</code> (book steps 1–7)</h2>
+<pre class="mermaid">sequenceDiagram
+  participant A as app &quot;sleep&quot;
+  participant P as GPID_PROCESS (sys_proc.c)
+  participant K as grass: proc_sleep / proc_yield
+  A-&gt;&gt;P: PROC_SLEEP, usec (sys_send)
+  P-&gt;&gt;K: grass-&gt;proc_sleep(pid, usec)
+  K-&gt;&gt;K: wake_time = now + usec × 10
+  Note over K: proc_yield skips it until mtime ≥ wake_time</pre>
+<p>Also: when <strong>no</strong> process can run,
+<code>proc_yield</code> must wait instead of <code>FATAL</code>.</p>
+</section>
+<section id="the-4-core-catch-from-our-test-run" class="slide level2">
+<h2>⚠️ The 4-core catch (from our test run)</h2>
+<p>The book says you may assume <code>GPID_PROCESS</code> handles the
+request “before the kernel reschedules” the sleeper. <strong>On 4 cores
+that’s false:</strong> the app kept running on another core and printed
+<em>Woke up</em> after <strong>58 ms</strong>.</p>
+<p><strong>Fix:</strong> <code>sleep()</code> waits for a reply
+(<code>sys_recv</code>), and <code>GPID_PROCESS</code> replies
+<strong>after</strong> calling <code>proc_sleep</code>. Then the wake-up
+comes after 5.0 s.</p>
+</section>
+<section id="part-2-protect-the-kernel-pmp" class="slide level2">
+<h2>🛡️ Part 2: protect the kernel (PMP)</h2>
+<p>User mode can access <strong>nothing</strong> by default. Grant two
+regions (NAPOT):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Region</th>
+<th>Range</th>
+<th>Rights</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the app’s code, data, heap, stack</td>
+<td><code>[0x80200000, 0x80400000)</code> (2 MB)</td>
+<td>R W X</td>
+</tr>
+<tr class="even">
+<td>the shell’s working directory</td>
+<td><code>[0x80102000, 0x80103000)</code> (4 KB)</td>
+<td>R W</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pmpaddr <span class="op">=</span> <span class="op">(</span>base <span class="op">|</span> <span class="op">(</span>size<span class="op">/</span><span class="dv">2</span> − <span class="dv">1</span><span class="op">))</span> <span class="op">&gt;&gt;</span> <span class="dv">2</span><span class="op">;</span>     <span class="co">// NAPOT encoding</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>pmpcfg  <span class="op">=</span> <span class="bn">0x18</span> <span class="op">(</span>NAPOT<span class="op">)</span> <span class="op">|</span> X W R bits<span class="op">;</span></span></code></pre></div>
+</section>
+<section id="switch-privilege-modes" class="slide level2">
+<h2>🔐 Switch privilege modes</h2>
+<ul>
+<li><code>mstatus.MPP</code> (bits 11–12) = the mode
+<strong><code>mret</code> will enter</strong></li>
+<li>In <code>proc_yield</code>: kernel processes
+(<code>pid &lt; GPID_USER_START</code>) → <code>11</code> (machine);
+everyone else → <code>00</code> (user)</li>
+<li>Trap in: CPU switches to machine mode by itself; <code>mret</code>
+out: mode from <code>MPP</code></li>
+</ul>
+<p>Then in <code>excp_entry</code>: if a <strong>user</strong> process
+faults, kill it (and tell <code>GPID_PROCESS</code>, so the shell gets
+its prompt back).</p>
+</section>
+<section id="expected-outcome-what-the-grader-checks"
+class="slide level2">
+<h2>✅ Expected outcome (what the grader checks)</h2>
+<pre class="text"><code>➜ /home/yunhao sleep
+Start to sleep for 5000000 microseconds.
+Woke up again after 5000000 microseconds.        ← ≥ 4.5 s later
+➜ /home/yunhao crash1
+_sbrk: heap grows too large
+[INFO] process 7 terminated with exception 7
+➜ /home/yunhao crash2
+[INFO] process 8 terminated with exception 7
+➜ /home/yunhao ls
+./     ../     README</code></pre>
+<p>No <code>[FATAL]</code>. Choose <code>1</code> (software TLB). (Real
+output from a test solution.)</p>
+</section>
+<section id="debugging-tips" class="slide level2">
+<h2>🐞 Debugging tips</h2>
+<ul>
+<li>Break on <code>excp_entry</code>; <code>p id</code>,
+<code>p/x $mepc</code>: which instruction faulted?</li>
+<li><code>info registers mstatus</code>: check MPP before the
+<code>mret</code></li>
+<li>Everything faults after your PMP change? You took away the kernel
+processes’ access: keep them in machine mode</li>
+<li><code>sleep</code> returns at once? See the 4-core slide</li>
+</ul>
+</section>
+<section id="explain-in-your-report-and-in-the-viva"
+class="slide level2">
+<h2>❓ Explain in your report (and in the viva)</h2>
+<ol type="1">
+<li>Why does the kernel add 4 to <code>mepc</code> after an
+<code>ecall</code>?</li>
+<li>What do the two PMP regions protect, and why is the second one not
+executable?</li>
+<li>Why must <code>mstatus.MPP</code> be set before <code>mret</code>,
+not after?</li>
+</ol>
+</section>
+<section id="sources" class="slide level2">
+<h2>📚 Sources</h2>
+<ul>
+<li>EGOS book P3, System Call and Protection: EGOS P3 - System Call and
+Protection</li>
+<li>Northeastern CS6640 Lab 4, OS protections: NEU 25spring - OSI Lab4
+OS Protections—Exception, Privilege levels, and Memory protection</li>
+<li>RISC-V privileged spec: <code>mcause</code>, PMP (ch. 3.7),
+<code>mstatus</code></li>
+<li>The 4-core sleep pitfall: our own test run, 2026-12-01</li>
+</ul>
+</section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/dist/reveal.js"></script>
+
+  <!-- reveal.js plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/notes/notes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/search/search.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.6.1/plugin/zoom/zoom.js"></script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: true,
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: true,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'default',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.04,
+
+        // reveal.js plugins
+        plugins: [
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    </body>
+</html>
