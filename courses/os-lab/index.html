@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- This site was created with Wowchemy. https://www.wowchemy.com -->
-<!-- Last Published: December 2, 2026 --><html lang="en-us" >
+<!-- Last Published: December 8, 2026 --><html lang="en-us" >
 
 
 <head>
@@ -334,7 +334,7 @@
 
   
 
-<meta name="description" content="Winter 2026-27 · build a teaching OS on RISC-V" />
+<meta name="description" content="Winter 2026-27 · watch a real kernel run with GDB" />
 
 
 
@@ -376,11 +376,11 @@
 <meta property="twitter:image" content="https://manoov.github.io/media/icon_hu1f4c1de8b941112a95b13c381c2c09bc_15865_512x512_fill_lanczos_center_3.png" />
 <meta property="og:site_name" content="Manoov&#39;s Homepage" />
 <meta property="og:url" content="https://manoov.github.io/courses/os-lab/" />
-<meta property="og:title" content="BACSE106 Operating Systems Lab · egos-2000 [Winter 2026-27] | Manoov&#39;s Homepage" />
-<meta property="og:description" content="Winter 2026-27 · build a teaching OS on RISC-V" /><meta property="og:image" content="https://manoov.github.io/media/icon_hu1f4c1de8b941112a95b13c381c2c09bc_15865_512x512_fill_lanczos_center_3.png" /><meta property="og:locale" content="en-us" />
+<meta property="og:title" content="BACSE106 Operating Systems Lab · xv6 KernelWatch [Winter 2026-27] | Manoov&#39;s Homepage" />
+<meta property="og:description" content="Winter 2026-27 · watch a real kernel run with GDB" /><meta property="og:image" content="https://manoov.github.io/media/icon_hu1f4c1de8b941112a95b13c381c2c09bc_15865_512x512_fill_lanczos_center_3.png" /><meta property="og:locale" content="en-us" />
 
   
-    <meta property="og:updated_time" content="2026-12-01T00:00:00&#43;00:00" />
+    <meta property="og:updated_time" content="2026-12-08T00:00:00&#43;00:00" />
   
 
 
@@ -405,7 +405,7 @@
 
 
   
-  <title>BACSE106 Operating Systems Lab · egos-2000 [Winter 2026-27] | Manoov&#39;s Homepage</title>
+  <title>BACSE106 Operating Systems Lab · xv6 KernelWatch [Winter 2026-27] | Manoov&#39;s Homepage</title>
 
   
   
@@ -936,7 +936,7 @@
     
   
 <div class="universal-wrapper pt-3">
-  <h1>BACSE106 Operating Systems Lab · egos-2000 [Winter 2026-27]</h1>
+  <h1>BACSE106 Operating Systems Lab · xv6 KernelWatch [Winter 2026-27]</h1>
 
   
 
@@ -948,150 +948,66 @@
 <div class="universal-wrapper">
   
     <div class="article-style"><p><strong>Course type:</strong> Lab · <strong>Related theory course:</strong> <a href="/courses/os/">Operating Systems</a></p>
-<p>In this lab you rebuild the key parts of <strong>egos-2000</strong>, a complete teaching operating system in <strong>2000 lines of C</strong> for RISC-V, written by Yunhao Zhang at Cornell. You write <code>printf</code>, threads, a scheduler, system calls, virtual memory and a file system, run them in the <strong>QEMU</strong> emulator, debug them with <strong>GDB</strong> in <strong>VS Code</strong>, keep your code on <strong>GitHub</strong>, and submit a link on <strong>Moodle</strong>.</p>
-<p>The labs follow the <a href="https://egos.fun/book/overview.html" target="_blank" rel="noopener">EGOS book</a>, which is also used at Cornell (CS4411/5411) and Northeastern (CS6640).</p>
-<h2 id="labs">Labs</h2>
+<p>In this lab you run <strong>xv6</strong>, MIT&rsquo;s small teaching version of Unix, inside the <strong>QEMU</strong> emulator, and watch it with the <strong>GDB</strong> debugger while your own tiny programs run. You do not write kernel code: each experiment gives you a short program and a GDB script that stops the kernel at the right moment, so you can see boot, system calls, processes, scheduling, memory and files happen in a real kernel.</p>
+<h2 id="experiments">Experiments</h2>
 <table>
 <thead>
 <tr>
-<th>Lab</th>
+<th>Experiment</th>
 <th>Topic</th>
-<th>Book</th>
-<th>Branch</th>
-<th>Slides</th>
-<th>Due</th>
+<th>Released after lecture</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0</td>
-<td>Orientation: tools, workflow, submission</td>
-<td><a href="https://egos.fun/book/overview.html" target="_blank" rel="noopener">Overview</a></td>
-<td>–</td>
-<td><a href="/courses/os-lab/slides/lab0.html">web</a> · <a href="/courses/os-lab/slides/lab0.md">md</a></td>
-<td>–</td>
+<td>Lab 0</td>
+<td>Warm-up: start, pause and stop the kernel (ungraded)</td>
+<td>first lab</td>
 </tr>
 <tr>
-<td>1</td>
-<td>Hello, World! and <code>printf</code></td>
-<td><a href="https://egos.fun/book/p0_hello.html" target="_blank" rel="noopener">P0</a></td>
-<td><code>hello</code></td>
-<td><a href="/courses/os-lab/slides/lab1.html">web</a> · <a href="/courses/os-lab/slides/lab1.md">md</a></td>
-<td>TBA</td>
+<td>DA-1</td>
+<td>Boot and system calls</td>
+<td>L07</td>
 </tr>
 <tr>
-<td>2</td>
-<td>Cooperative threads</td>
-<td><a href="https://egos.fun/book/p1_ct.html" target="_blank" rel="noopener">P1</a></td>
-<td><code>thread</code></td>
-<td><a href="/courses/os-lab/slides/lab2.html">web</a> · <a href="/courses/os-lab/slides/lab2.md">md</a></td>
-<td>TBA</td>
+<td>DA-2</td>
+<td>Processes</td>
+<td>L10</td>
 </tr>
 <tr>
-<td>3</td>
-<td>Preemptive scheduling and MLFQ</td>
-<td><a href="https://egos.fun/book/p2_mlfq.html" target="_blank" rel="noopener">P2</a></td>
-<td><code>main</code></td>
-<td><a href="/courses/os-lab/slides/lab3.html">web</a> · <a href="/courses/os-lab/slides/lab3.md">md</a></td>
-<td>TBA</td>
+<td>DA-3</td>
+<td>Scheduling and the timer</td>
+<td>L15</td>
 </tr>
 <tr>
-<td>4</td>
-<td>System calls and memory protection</td>
-<td><a href="https://egos.fun/book/p3_syscall.html" target="_blank" rel="noopener">P3</a></td>
-<td><code>main</code></td>
-<td><a href="/courses/os-lab/slides/lab4.html">web</a> · <a href="/courses/os-lab/slides/lab4.md">md</a></td>
-<td>TBA</td>
+<td>DA-4</td>
+<td>Virtual memory and page faults</td>
+<td>L34</td>
 </tr>
 <tr>
-<td>5</td>
-<td>Virtual memory (page tables)</td>
-<td><a href="https://egos.fun/book/p4_vm.html" target="_blank" rel="noopener">P4</a></td>
-<td><code>main</code></td>
-<td><a href="/courses/os-lab/slides/lab5.html">web</a> · <a href="/courses/os-lab/slides/lab5.md">md</a></td>
-<td>TBA</td>
-</tr>
-<tr>
-<td>6</td>
-<td>File system</td>
-<td><a href="https://egos.fun/book/p6_file.html" target="_blank" rel="noopener">P6</a></td>
-<td><code>main</code></td>
-<td><a href="/courses/os-lab/slides/lab6.html">web</a> · <a href="/courses/os-lab/slides/lab6.md">md</a></td>
-<td>TBA</td>
-</tr>
-<tr>
-<td>bonus</td>
-<td>I/O device driver</td>
-<td><a href="https://egos.fun/book/p5_io.html" target="_blank" rel="noopener">P5</a></td>
-<td><code>main</code></td>
-<td>–</td>
-<td>TBA</td>
+<td>DA-5</td>
+<td>Synchronization and files</td>
+<td>L39</td>
 </tr>
 </tbody>
 </table>
-<p>Labs 3 to 6 build on each other in the <code>main</code> branch: keep your earlier work. The exact checks for every lab are in <code>LABS.md</code> in the starter repository.</p>
+<p>Worksheets are released on <strong>Moodle</strong>, one at a time. Each one gives the exact commands for its labs.</p>
 <h2 id="getting-started">Getting started</h2>
-<ol>
-<li><strong>Install</strong> (Ubuntu 22.04/24.04, a lab PC, or WSL2 on Windows):
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">sudo apt install qemu-system-misc build-essential git curl
-</span></span></code></pre></div>and <a href="https://code.visualstudio.com/" target="_blank" rel="noopener">VS Code</a> with the C/C++ extension (plus the WSL extension on Windows).</li>
-<li><strong>Make your team&rsquo;s repository:</strong> open the course starter repository (link on Moodle), press <strong>Use this template → Create a new repository</strong>, tick <strong>Include all branches</strong>, make it <strong>Private</strong>, and add your teammates and your teacher as collaborators.</li>
-<li><strong>Clone, set up and open:</strong>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">git clone https://github.com/&lt;owner&gt;/egos-&lt;team&gt;.git <span class="o">&amp;&amp;</span> <span class="nb">cd</span> egos-&lt;team&gt;
-</span></span><span class="line"><span class="cl">sh setup.sh      <span class="c1"># installs the RISC-V compiler in ~/.local (no sudo), builds and boots</span>
-</span></span><span class="line"><span class="cl">code .
-</span></span></code></pre></div></li>
-<li>Fill in <code>TEAM.md</code>, commit and push.</li>
-</ol>
-<p>Run with <code>make qemu</code> (quit with <strong>Ctrl+a</strong>, then <strong>x</strong>). On <code>main</code>, press <code>1</code> (software TLB) or <code>0</code> (page tables) when asked. In VS Code, <strong>Ctrl+Shift+B</strong> builds, and <strong>F5</strong> starts QEMU paused and attaches GDB to it.</p>
-<h2 id="submitting-a-lab">Submitting a lab</h2>
-<p>Push your work, then paste into the lab&rsquo;s Moodle assignment:</p>
-<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">Repo: https://github.com/&lt;owner&gt;/egos-&lt;team&gt;
-</span></span><span class="line"><span class="cl">Commit: &lt;the commit ID, from: git log -1 --format=%h&gt;
-</span></span></code></pre></div><p>Only that commit is graded, even if you push later. Each lab also needs a short report, <code>reports/labN.md</code>, with your answers to the lab&rsquo;s <em>explain</em> questions.</p>
-<h2 id="marking-per-lab-100">Marking (per lab, 100)</h2>
-<table>
-<thead>
-<tr>
-<th>Part</th>
-<th>Points</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Automatic checks (the exact outputs listed in <code>LABS.md</code>)</td>
-<td>40</td>
-</tr>
-<tr>
-<td>Report (<code>reports/labN.md</code>)</td>
-<td>20</td>
-</tr>
-<tr>
-<td>Code quality and correctness (reviewed)</td>
-<td>20</td>
-</tr>
-<tr>
-<td>Git history: every member commits, small clear commits</td>
-<td>10</td>
-</tr>
-<tr>
-<td>Viva in the lab</td>
-<td>10</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Every member commits their own code.</strong> In the viva, any member can be asked about any line the team wrote, and asked to show it running.</p>
-<h2 id="reading-debugging-and-asking-for-help">Reading, debugging and asking for help</h2>
+<p>On an Ubuntu lab PC (the tools are already installed) or your own Ubuntu laptop:</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sh" data-lang="sh"><span class="line"><span class="cl">sudo apt install qemu-system-x86 gcc-multilib gdb make git   <span class="c1"># own laptop only</span>
+</span></span><span class="line"><span class="cl">git clone https://github.com/innovativeclass-lab/xv6-kernelwatch.git
+</span></span><span class="line"><span class="cl"><span class="nb">cd</span> xv6-kernelwatch
+</span></span><span class="line"><span class="cl">sh setup.sh
+</span></span></code></pre></div><p>Every experiment uses two terminals in that folder: <code>make qemu-nox-gdb</code> in the first, and the GDB command from your worksheet in the second. The <a href="https://github.com/innovativeclass-lab/xv6-kernelwatch" target="_blank" rel="noopener">repository README</a> has the GDB commands and fixes for common problems.</p>
+<h2 id="submitting-and-vivas">Submitting and vivas</h2>
 <ul>
-<li><strong>Reading is part of the lab.</strong> Kernel code needs the CPU manual, the book chapter and the starter code. Being confused by the instructions at first is normal; working them out is part of the lab.</li>
-<li><strong>Debugging is part of the lab.</strong> Most tricky bugs are &ldquo;silly&rdquo; ones: a typo, a forgotten rebuild, operator precedence, a misread manual. Write down what you <em>expect</em> to happen before you open GDB.</li>
-<li><strong>Asking for help:</strong> describe what you observed, why it&rsquo;s a problem, and your best guess at the cause.</li>
+<li>For each experiment, your team (3 students) fills in the worksheet with values and screenshots from its own screen, and uploads it on Moodle as <strong>one PDF</strong>.</li>
+<li>Then book a viva slot on Moodle. There are two viva rounds: <strong>Viva 1</strong> covers DA-1 to DA-3, and <strong>Viva 2</strong> covers DA-4 and DA-5.</li>
+<li>In the viva, your team runs one lab chosen by the teacher, and each member answers questions on their own. <strong>Marks are individual</strong>, so every member must be able to run and explain every lab.</li>
 </ul>
-<p><em>(Adapted from the lab policies of Northeastern CS6640.)</em></p>
 <h2 id="credits">Credits</h2>
 <ul>
-<li><strong>egos-2000</strong> and the <strong>EGOS book</strong> by <a href="https://github.com/yhzhang0128/egos-2000" target="_blank" rel="noopener">Yunhao Zhang</a> and contributors (MIT licence); tests from <a href="https://github.com/yhzhang0128/tiny-test" target="_blank" rel="noopener">tiny-test</a>.</li>
-<li>Lab structure informed by <a href="https://naizhengtan.github.io/23fall/labs/" target="_blank" rel="noopener">Northeastern CS6640 (Fall 2023)</a>, <a href="https://naizhengtan.github.io/25spring/" target="_blank" rel="noopener">Northeastern CS4973/6640 (Spring 2025)</a> and <a href="https://www.cs.cornell.edu/courses/cs4411/2025sp/" target="_blank" rel="noopener">Cornell CS4411/5411</a>.</li>
+<li><strong>xv6</strong> by Frans Kaashoek, Robert Morris and Russ Cox (<a href="https://github.com/mit-pdos/xv6-public" target="_blank" rel="noopener">mit-pdos/xv6-public</a>, MIT licence); the <a href="https://pdos.csail.mit.edu/6.828/2018/xv6/book-rev11.pdf" target="_blank" rel="noopener">xv6 book</a> explains its code.</li>
 </ul>
 <h2 id="previous-offering">Previous offering</h2>
 <p><strong>BCSE303P Operating Systems Lab [Fall 2026-27]</strong> · Lab Only (LO) · Lab Based Component (Innovative). Students debugged a live xv6 kernel with GDB.</p>
